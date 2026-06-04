@@ -1,0 +1,12 @@
+{
+  "name": "split-app-new",
+  "private": true,
+  "scripts": {
+    "dev": "cd lit-widget && npm run dev",
+    "build": "cd lit-widget && npm run build",
+    "deploy": "node deploy.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

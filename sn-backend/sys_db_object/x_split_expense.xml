@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<record_update table="sys_db_object">
+  <sys_db_object action="insert" target="x_split_expense">
+    <name>Expense</name>
+    <label>Expense</label>
+    <plural_label>Expenses</plural_label>
+    <sys_class_name>sys_db_object</sys_class_name>
+    <sys_package action="link">x_split</sys_package>
+    <sys_scope action="link">x_split</sys_scope>
+    <sys_update_name>sys_db_object_x_split_expense</sys_update_name>
+    <sys_created_on>2026-06-03 00:00:00</sys_created_on>
+    <sys_created_by>admin</sys_created_by>
+    <sys_updated_on>2026-06-03 00:00:00</sys_updated_on>
+    <sys_updated_by>admin</sys_updated_by>
+  </sys_db_object>
+  <sys_dictionary action="insert" table="x_split_expense" element="description">
+    <name>description</name>
+    <type>string</type>
+    <max_length>200</max_length>
+    <mandatory>true</mandatory>
+  </sys_dictionary>
+  <sys_dictionary action="insert" table="x_split_expense" element="amount">
+    <name>amount</name>
+    <type>decimal</type>
+    <max_length>20</max_length>
+    <mandatory>true</mandatory>
+    <decimal_precision>2</decimal_precision>
+  </sys_dictionary>
+  <sys_dictionary action="insert" table="x_split_expense" element="date">
+    <name>date</name>
+    <type>date</type>
+    <mandatory>true</mandatory>
+  </sys_dictionary>
+  <sys_dictionary action="insert" table="x_split_expense" element="category">
+    <name>category</name>
+    <type>string</type>
+    <max_length>50</max_length>
+    <mandatory>false</mandatory>
+    <default_value>Other</default_value>
+  </sys_dictionary>
+  <sys_dictionary action="insert" table="x_split_expense" element="split_type">
+    <name>split_type</name>
+    <type>string</type>
+    <max_length>20</max_length>
+    <mandatory>true</mandatory>
+    <default_value>equal</default_value>
+  </sys_dictionary>
+  <sys_dictionary action="insert" table="x_split_expense" element="payer">
+    <name>payer</name>
+    <type>reference</type>
+    <reference>sys_user</reference>
+    <mandatory>true</mandatory>
+  </sys_dictionary>
+  <sys_dictionary action="insert" table="x_split_expense" element="group">
+    <name>group</name>
+    <type>reference</type>
+    <reference>x_split_group</reference>
+    <mandatory>true</mandatory>
+  </sys_dictionary>
+</record_update>

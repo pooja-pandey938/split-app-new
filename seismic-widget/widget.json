@@ -1,0 +1,19 @@
+{
+  "name": "split-app",
+  "title": "Split App",
+  "description": "Expense splitting widget for groups",
+  "icon": "bookmark-outline",
+  "category": "custom",
+  "template": "<split-app></split-app>",
+  "client_scripts": ["/x_split/split-app-bundle.js"],
+  "stylesheets": ["/x_split/split-app-bundle.css"],
+  "angular_modules": [],
+  "server_scripts": [],
+  "options": [],
+  "sources": [
+    {
+      "name": "SplitGroupAPI",
+      "type": "script_include"
+    }
+  ]
+}

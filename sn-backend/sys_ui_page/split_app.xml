@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<record_update table="sys_ui_page">
+  <sys_ui_page action="insert" target="split_app">
+    <category>general</category>
+    <name>split_app</name>
+    <script><![CDATA[
+addLoadEvent(function() {
+  var mount = document.getElementById('split-app-mount');
+  if (!mount) return;
+  var app = document.createElement('split-app');
+  mount.appendChild(app);
+});
+]]></script>
+    <html><![CDATA[
+<j:jelly trim="true" xmlns:j="jelly" xmlns:g="glide">
+  <g:requires name="split_app_bundle" type="javascript" />
+  <div id="split-app-mount"></div>
+</j:jelly>
+]]></html>
+    <processing_script><![CDATA[]]></processing_script>
+    <sys_package action="link">x_split</sys_package>
+    <sys_scope action="link">x_split</sys_scope>
+    <sys_update_name>sys_ui_page_split_app</sys_update_name>
+    <sys_created_on>2026-06-03 00:00:00</sys_created_on>
+    <sys_created_by>admin</sys_created_by>
+    <sys_updated_on>2026-06-03 00:00:00</sys_updated_on>
+    <sys_updated_by>admin</sys_updated_by>
+  </sys_ui_page>
+</record_update>

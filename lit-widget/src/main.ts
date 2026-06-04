@@ -1,0 +1,11 @@
+import "./split-app";
+import "./components/user-dashboard";
+import "./components/group-list";
+import "./components/add-expense-form";
+import "./components/balance-summary";
+import "./components/expense-list";
+import "./components/group-detail";
+import styles from "./index.css?inline";
+const style = document.createElement("style");
+style.textContent = styles;
+document.head.appendChild(style);

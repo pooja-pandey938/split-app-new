@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<record_update table="sys_ws_operation">
+  <sys_ws_operation action="insert" target="x_split_get_dashboard">
+    <name>getDashboard</name>
+    <http_method>GET</http_method>
+    <relative_path>/user/dashboard</relative_path>
+    <web_service_definition display_value="x_split">x_split</web_service_definition>
+    <script><![CDATA[
+(function process(req, resp) {
+  try {
+    var api = new SplitGroupAPI();
+    var userId = gs.getUserID();
+    var result = api.getDashboard(userId);
+    resp.setStatus(200);
+    resp.setBody({ result: JSON.parse(result) });
+  } catch (e) {
+    resp.setStatus(400);
+    resp.setBody({ error: e.message });
+  }
+})(request, response);
+]]></script>
+    <sys_package action="link">x_split</sys_package>
+    <sys_scope action="link">x_split</sys_scope>
+    <sys_update_name>sys_ws_operation_x_split_get_dashboard</sys_update_name>
+    <sys_created_on>2026-06-03 00:00:00</sys_created_on>
+    <sys_created_by>admin</sys_created_by>
+    <sys_updated_on>2026-06-03 00:00:00</sys_updated_on>
+    <sys_updated_by>admin</sys_updated_by>
+  </sys_ws_operation>
+</record_update>

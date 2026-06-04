@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<record_update table="sys_script_include">
+  <sys_script_include action="insert" target="SplitGroupAPI">
+    <name>SplitGroupAPI</name>
+    <access>public</access>
+    <script><![CDATA[
+var SplitGroupAPI = Class.create();
+SplitGroupAPI.prototype = {
+  initialize: function () {},
+
+  getGroups: function () {
+    var gr = new GlideRecord("x_split_group");
+    gr.addActiveQuery();
+    gr.orderBy("name");
+    gr.query();
+    var result = [];
+    while (gr.next()) {
+      result.push(this._formatGroup(gr));
+    }
+    return new JSON().encode(result);
+  },
+
+  createGroup: function (body) {
+    if (this._isEmpty(body.name)) {
+      throw new Error("Name is required");
+    }
+    var gr = new GlideRecord("x_split_group");
+    gr.initialize();
+    gr.setValue("name", body.name.trim());
+    gr.setValue("description", body.description || "");
+    var sysId = gr.insert();
+    var currentUser = gs.getUserID();
+    var member = new GlideRecord("x_split_group_member");
+    member.initialize();
+    member.setValue("group", sysId);
+    member.setValue("user", currentUser);
+    member.insert();
+    gr.get(sysId);
+    return new JSON().encode(this._formatGroup(gr));
+  },
+
+  getExpenses: function (groupId) {
+    if (this._isEmpty(groupId)) {
+      throw new Error("Group ID is required");
+    }
+    var gr = new GlideRecord("x_split_expense");
+    gr.addQuery("group", groupId);
+    gr.addActiveQuery();
+    gr.orderByDesc("date");
+    gr.query();
+    var result = [];
+    while (gr.next()) {
+      result.push(this._formatExpense(gr));
+    }
+    return new JSON().encode(result);
+  },
+
+  createExpense: function (groupId, body) {
+    if (this._isEmpty(groupId) || this._isEmpty(body.description) || !body.amount) {
+      throw new Error("Missing required fields");
+    }
+    var gr = new GlideRecord("x_split_expense");
+    gr.initialize();
+    gr.setValue("description", body.description.trim());
+    gr.setValue("amount", parseFloat(body.amount));
+    gr.setValue("date", body.date || new GlideDate().getValue());
+    gr.setValue("category", body.category || "Other");
+    gr.setValue("split_type", body.split_type || "equal");
+    gr.setValue("payer", body.payer || gs.getUserID());
+    gr.setValue("group", groupId);
+    var sysId = gr.insert();
+    gr.get(sysId);
+    return new JSON().encode(this._formatExpense(gr));
+  },
+
+  getBalances: function (groupId) {
+    if (this._isEmpty(groupId)) {
+      throw new Error("Group ID is required");
+    }
+    return new JSON().encode(SplitGroupUtils.getBalances(groupId));
+  },
+
+  createSettlement: function (groupId, body) {
+    if (this._isEmpty(groupId) || this._isEmpty(body.from_user) || this._isEmpty(body.to_user) || !body.amount) {
+      throw new Error("Missing required fields");
+    }
+    var gr = new GlideRecord("x_split_settlement");
+    gr.initialize();
+    gr.setValue("from_user", body.from_user);
+    gr.setValue("to_user", body.to_user);
+    gr.setValue("amount", parseFloat(body.amount));
+    gr.setValue("group", groupId);
+    var sysId = gr.insert();
+    return new JSON().encode({ sys_id: sysId });
+  },
+
+  getDashboard: function (userId) {
+    userId = userId || gs.getUserID();
+    var groups = [];
+    var gr = new GlideRecord("x_split_group_member");
+    gr.addQuery("user", userId);
+    gr.addActiveQuery();
+    gr.query();
+    while (gr.next()) {
+      var groupGr = new GlideRecord("x_split_group");
+      if (groupGr.get(gr.getValue("group"))) {
+        groups.push(this._formatGroup(groupGr));
+      }
+    }
+    var youAreOwed = 0;
+    var youOwe = 0;
+    for (var i = 0; i < groups.length; i++) {
+      var balances = SplitGroupUtils.getBalances(groups[i].sys_id);
+      for (var j = 0; j < balances.length; j++) {
+        if (balances[j].user_id === userId) {
+          var bal = parseFloat(balances[j].balance);
+          if (bal > 0) youAreOwed += bal;
+          else youOwe += Math.abs(bal);
+        }
+      }
+    }
+    return new JSON().encode({
+      user_id: userId,
+      groups: groups,
+      totals: {
+        you_are_owed: GlideUtils.decimalFormat(youAreOwed.toFixed(2)),
+        you_owe: GlideUtils.decimalFormat(youOwe.toFixed(2)),
+      },
+    });
+  },
+
+  _formatGroup: function (gr) {
+    return {
+      sys_id: gr.getUniqueValue(),
+      name: gr.getValue("name"),
+      description: gr.getValue("description"),
+    };
+  },
+
+  _formatExpense: function (gr) {
+    return {
+      sys_id: gr.getUniqueValue(),
+      description: gr.getValue("description"),
+      amount: parseFloat(gr.getValue("amount")).toFixed(2),
+      date: gr.getValue("date") + "",
+      category: gr.getValue("category"),
+      split_type: gr.getValue("split_type"),
+      payer: gr.getValue("payer"),
+    };
+  },
+
+  _isEmpty: function (str) {
+    return !str || str.toString().trim() === "";
+  },
+
+  type: SplitGroupAPI,
+};
+]]></script>
+    <sys_package action="link">x_split</sys_package>
+    <sys_scope action="link">x_split</sys_scope>
+    <sys_update_name>sys_script_include_SplitGroupAPI</sys_update_name>
+    <sys_created_on>2026-06-03 00:00:00</sys_created_on>
+    <sys_created_by>admin</sys_created_by>
+    <sys_updated_on>2026-06-03 00:00:00</sys_updated_on>
+    <sys_updated_by>admin</sys_updated_by>
+  </sys_script_include>
+</record_update>

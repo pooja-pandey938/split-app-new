@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<record_update table="sys_script_include">
+  <sys_script_include action="insert" target="SplitGroupUtils">
+    <name>SplitGroupUtils</name>
+    <access>public</access>
+    <script><![CDATA[
+var SplitGroupUtils = Class.create();
+SplitGroupUtils.prototype = {
+  initialize: function () {},
+
+  getBalances: function (groupId) {
+    var members = this._getGroupMembers(groupId);
+    var numMembers = members.length > 0 ? members.length : 1;
+    var balances = {};
+    for (var i = 0; i < members.length; i++) {
+      balances[members[i].user_id] = {
+        user_id: members[i].user_id,
+        user_name: members[i].user_name,
+        balance: 0,
+      };
+    }
+    var expGr = new GlideRecord("x_split_expense");
+    expGr.addQuery("group", groupId);
+    expGr.addActiveQuery();
+    expGr.query();
+    while (expGr.next()) {
+      var amount = parseFloat(expGr.getValue("amount"));
+      var payer = expGr.getValue("payer");
+      if (!balances[payer]) {
+        var userRec = new GlideRecord("sys_user");
+        if (userRec.get(payer)) {
+          balances[payer] = {
+            user_id: payer,
+            user_name: userRec.getValue("name"),
+            balance: 0,
+          };
+        }
+      }
+      if (balances[payer]) {
+        balances[payer].balance += amount;
+      }
+      var share = amount / numMembers;
+      for (var j = 0; j < members.length; j++) {
+        if (members[j].user_id !== payer && balances[members[j].user_id]) {
+          balances[members[j].user_id].balance -= share;
+        }
+      }
+    }
+    var settleGr = new GlideRecord("x_split_settlement");
+    settleGr.addQuery("group", groupId);
+    settleGr.addActiveQuery();
+    settleGr.query();
+    while (settleGr.next()) {
+      var fromUser = settleGr.getValue("from_user");
+      var toUser = settleGr.getValue("to_user");
+      var settleAmount = parseFloat(settleGr.getValue("amount"));
+      if (balances[fromUser]) balances[fromUser].balance += settleAmount;
+      if (balances[toUser]) balances[toUser].balance -= settleAmount;
+    }
+    var result = [];
+    for (var userId in balances) {
+      if (balances.hasOwnProperty(userId)) {
+        balances[userId].balance = GlideUtils.decimalFormat(
+          parseFloat(balances[userId].balance.toFixed(2))
+        );
+        result.push(balances[userId]);
+      }
+    }
+    return result;
+  },
+
+  _getGroupMembers: function (groupId) {
+    var members = [];
+    var gr = new GlideRecord("x_split_group_member");
+    gr.addQuery("group", groupId);
+    gr.addActiveQuery();
+    gr.query();
+    while (gr.next()) {
+      var userId = gr.getValue("user");
+      var userRec = new GlideRecord("sys_user");
+      var userName = userId;
+      if (userRec.get(userId)) {
+        userName = userRec.getValue("name");
+      }
+      members.push({ user_id: userId, user_name: userName });
+    }
+    return members;
+  },
+
+  type: SplitGroupUtils,
+};
+]]></script>
+    <sys_package action="link">x_split</sys_package>
+    <sys_scope action="link">x_split</sys_scope>
+    <sys_update_name>sys_script_include_SplitGroupUtils</sys_update_name>
+    <sys_created_on>2026-06-03 00:00:00</sys_created_on>
+    <sys_created_by>admin</sys_created_by>
+    <sys_updated_on>2026-06-03 00:00:00</sys_updated_on>
+    <sys_updated_by>admin</sys_updated_by>
+  </sys_script_include>
+</record_update>
